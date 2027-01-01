@@ -184,15 +184,33 @@ test("WebGL indisponible : message explicite", async ({ page }) => {
     page.getByRole("heading", { name: "La 3D n’est pas disponible" }),
   ).toBeVisible();
 });
-test("accueil Clik et démonstration interactive", async ({ page }, info) => {
+test("accueil Clik et construction du robot au clavier", async ({
+  page,
+}, info) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/");
   await expect(
-    page.getByRole("heading", { name: "Petites briques. Grandes idées." }),
+    page.getByRole("heading", { name: "Un petit clik. Une grande idée." }),
   ).toBeVisible();
-  await expect(page.locator("canvas").first()).toHaveAttribute(
-    "data-rendered",
-    /\d+/,
+  const robot = page.getByRole("img", { name: /robot en briques/ });
+  const logo = robot.locator(".robot-wordmark");
+  const replay = page.getByRole("button", {
+    name: "Rejouer la construction du robot",
+  });
+  await expect(replay).toBeVisible();
+  await expect(logo).toHaveCSS("opacity", "1");
+  await replay.press("Enter");
+  await expect(logo).toHaveCSS("opacity", "0");
+  await expect(
+    page.getByRole("button", { name: "Créer une construction" }),
+  ).toBeEnabled();
+  await expect(robot.locator('[data-part="leftSole"]')).toHaveCSS(
+    "transform",
+    "none",
   );
+  await expect(robot.locator('[data-part="light"]')).toHaveCSS("opacity", "0");
+  await expect(logo).toHaveCSS("opacity", "1");
+  await expect(replay).toBeFocused();
   await page.screenshot({ path: `/tmp/clik-home-${info.project.name}.png` });
 });
 

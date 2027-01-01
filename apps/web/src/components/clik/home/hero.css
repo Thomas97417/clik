@@ -1,0 +1,247 @@
+.home-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  background: linear-gradient(110deg, #fcfdff 20%, #edf5ff 100%);
+}
+
+.home-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(#8db1ed 1.1px, transparent 1.4px) center top /
+    24px 24px;
+  mask-image: radial-gradient(ellipse 52% 76% at 76% 51%, #0008, transparent);
+}
+
+.home-hero-inner {
+  margin: auto;
+  width: min(90%, 1296px);
+  padding-block: clamp(32px, 3.2vw, 52px);
+  display: grid;
+  grid-template-columns: 53% 47%;
+  align-items: end;
+}
+
+.home-hero .home-robot {
+  grid-area: 1 / 2 / 3 / 3;
+  align-self: center;
+}
+
+.home-copy h1 {
+  font-size: min(5.25vw, 76px);
+  font-weight: 850;
+  line-height: 1.07;
+  letter-spacing: -0.038em;
+  color: #172541;
+}
+
+.home-copy h1 span {
+  color: #3267ed;
+}
+
+.home-idea {
+  position: relative;
+  white-space: nowrap;
+}
+
+.home-idea svg {
+  position: absolute;
+  width: 106%;
+  left: -3%;
+  top: 85%;
+  overflow: visible;
+  transform: rotate(-2deg);
+}
+
+.home-copy p {
+  margin-top: clamp(26px, 2.4vw, 36px);
+  max-width: 28em;
+  color: #506482;
+  font-size: clamp(16px, 1.35vw, 19px);
+  font-weight: 500;
+  line-height: 1.65;
+  text-wrap: pretty;
+}
+
+.home-actions {
+  align-self: start;
+  margin-top: clamp(24px, 2.3vw, 34px);
+}
+
+.home-buttons,
+.home-primary,
+.home-secondary,
+.home-resume,
+.home-mobile-actions p {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.home-buttons {
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.home-primary,
+.home-secondary {
+  justify-content: center;
+  min-height: 54px;
+  padding-inline: clamp(16px, 1.6vw, 24px);
+  border-radius: 13px;
+  font-size: clamp(14px, 1.1vw, 16px);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  cursor: pointer;
+}
+
+.home-primary {
+  background: #3267ed;
+  color: #fff;
+  box-shadow:
+    inset 0 -3px 0 #2352c9,
+    0 7px 16px -7px #2251cd66;
+}
+
+.home-primary:hover {
+  background: #2458d8;
+}
+
+.home-primary:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.home-secondary {
+  background: white;
+  color: #213655;
+  border: 1px solid #d5deed;
+  box-shadow: 0 2px 3px #2646830a;
+}
+
+.home-secondary:hover {
+  color: #2458ce;
+  border-color: #9eb9f4;
+}
+
+.home-resume {
+  width: fit-content;
+  margin-top: 24px;
+  padding-block: 5px;
+  color: #546a89;
+  font-size: 13px;
+  font-weight: 600;
+  gap: 8px;
+}
+
+.home-resume:hover {
+  color: #2458ce;
+}
+
+.home-actions :is(a, button):focus-visible {
+  outline: 2px solid #356ae6;
+  outline-offset: 4px;
+}
+
+.home-mobile-actions {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .home-primary,
+  .home-secondary {
+    transition:
+      transform 160ms,
+      background 160ms,
+      border-color 160ms;
+  }
+  .home-actions :is(.home-primary, .home-secondary):hover {
+    transform: translateY(-2px);
+  }
+  .home-actions :is(.home-primary, .home-secondary):active {
+    transform: translateY(1px);
+  }
+  .home-idea path {
+    stroke-dasharray: 210;
+    animation: home-underline 450ms ease-out 320ms backwards;
+  }
+}
+
+@keyframes home-underline {
+  from {
+    stroke-dashoffset: 210;
+  }
+}
+
+@media (width <= 1000px) {
+  .home-buttons {
+    gap: 8px;
+  }
+  .home-primary,
+  .home-secondary {
+    min-height: 48px;
+    padding-inline: 14px;
+    font-size: 13px;
+    gap: 6px;
+  }
+}
+
+@media (width <= 850px) {
+  .home-hero::before {
+    mask-image: radial-gradient(ellipse 75% 38% at 50% 54%, #0008, transparent);
+  }
+  .home-hero-inner {
+    display: flex;
+    flex-direction: column;
+    text-align: center;
+    align-items: center;
+    padding-block: clamp(20px, 8svh - 25px, 38px) 26px;
+  }
+  .home-copy h1 {
+    font-size: min(9.9vw, 64px);
+  }
+  .home-copy p {
+    margin: 22px auto 0;
+    font-size: clamp(15px, 3.8vw, 17px);
+    line-height: 1.55;
+  }
+  .home-hero .home-robot {
+    width: min(91%, clamp(204px, 41svh, 390px));
+    margin-block: 8px;
+  }
+  .home-robot .robot-replay {
+    right: -8%;
+    bottom: 0;
+    font-size: 11px;
+    gap: 4px;
+    padding-inline: 6px;
+  }
+  .home-actions {
+    align-self: center;
+    margin-top: 4px;
+  }
+  .home-desktop-actions {
+    display: none;
+  }
+  .home-mobile-actions {
+    display: block;
+  }
+  .home-mobile-actions p {
+    color: #566984;
+    margin-top: 16px;
+    gap: 6px;
+    font-size: 12px;
+  }
+  .home-primary {
+    width: fit-content;
+    margin: auto;
+    font-size: 15px;
+    gap: 14px;
+    padding-inline: 24px;
+  }
+  .home-resume {
+    margin: 12px auto 0;
+  }
+}

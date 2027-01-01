@@ -1,0 +1,175 @@
+.home-robot {
+  position: relative;
+  min-width: 0;
+  aspect-ratio: 1;
+}
+
+.home-robot-scene {
+  display: block;
+  width: 100%;
+  overflow: visible;
+  pointer-events: none;
+  user-select: none;
+}
+
+.robot-replay {
+  position: absolute;
+  right: 0;
+  bottom: 3%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 40px;
+  padding-inline: 12px;
+  border-radius: 12px;
+  color: #526787;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.robot-replay:hover {
+  background: #ffffffb3;
+  color: #2256d5;
+}
+
+.robot-replay:focus-visible {
+  outline: 2px solid #356ae6;
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .robot-replay {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @media (scripting: enabled) {
+    .home-robot-scene[data-ready="false"] g {
+      animation-play-state: paused;
+    }
+  }
+
+  .robot-part {
+    animation: robot-drop 480ms var(--delay) backwards;
+  }
+
+  .robot-part[data-from] {
+    animation-name: robot-attach;
+    transform-origin: var(--pivot);
+  }
+
+  .robot-part[data-from="left"] {
+    --approach: translate(-265px, -95px) rotate(-20deg);
+  }
+
+  .robot-part[data-from="right"] {
+    --approach: translate(255px, -95px) rotate(20deg);
+  }
+
+  .robot-part[data-from="front"] {
+    --approach: translate(-80px, 40px) scale(1.28);
+  }
+
+  /* The forearm and claw share the elbow as their pivot once connected. */
+  .robot-part[data-part="rightSleeve"],
+  .robot-part[data-part="rightHand"] {
+    transform-origin: 1036px 940px;
+    animation:
+      robot-attach 480ms var(--delay) backwards,
+      robot-wave 1080ms ease-in-out 2460ms;
+  }
+
+  .robot-bricks,
+  .robot-floor {
+    animation: robot-arrive 470ms ease-out backwards;
+  }
+
+  .robot-face,
+  .robot-wordmark,
+  .robot-greeting {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: robot-reveal 390ms 2400ms backwards;
+  }
+
+  .robot-face {
+    transform-origin: 574px 574px;
+    transform-box: view-box;
+    animation-delay: 2180ms;
+  }
+
+  .robot-greeting {
+    animation-delay: 2690ms;
+  }
+}
+
+@keyframes robot-drop {
+  0% {
+    opacity: 0;
+    transform: translateY(-490px);
+    animation-timing-function: cubic-bezier(0.36, 0, 0.8, 0.36);
+  }
+  27% {
+    opacity: 1;
+  }
+  66% {
+    transform: translateY(0);
+    animation-timing-function: ease-out;
+  }
+  81% {
+    transform: translateY(-23px);
+    animation-timing-function: ease-in;
+  }
+  100% {
+    transform: translateY(0);
+  }
+}
+
+@keyframes robot-attach {
+  0% {
+    opacity: 0;
+    transform: var(--approach);
+    animation-timing-function: cubic-bezier(0.4, 0, 0.3, 1.15);
+  }
+  35% {
+    opacity: 1;
+  }
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes robot-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(46px);
+  }
+}
+
+@keyframes robot-reveal {
+  0% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  62% {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes robot-wave {
+  20%,
+  62% {
+    transform: rotate(-12deg);
+  }
+  42%,
+  82% {
+    transform: rotate(7deg);
+  }
+}

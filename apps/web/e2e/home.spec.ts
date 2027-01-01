@@ -1,12 +1,20 @@
-import { test, expect } from "@playwright/test";
+import { test, expect, type Page } from "@playwright/test";
 import { STARTER_MODELS, starterScene } from "../src/lib/clik/starter-models";
+
+async function openHome(page: Page) {
+  await page.goto("/");
+  // The poster is server-rendered, so it can be visible before the controls work.
+  const robot = page.getByRole("img", { name: /robot en briques/ });
+  await expect(robot).toHaveAttribute("data-ready", "true");
+  return robot;
+}
 
 test("les modèles et couleurs ouvrent une copie fidèle sans écraser la création existante", async ({
   page,
 }, info) => {
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
-  await page.goto("/");
+  await openHome(page);
   await expect(page.getByRole("heading", { level: 1 })).toContainText(
     "Un petit clik.",
   );
@@ -15,7 +23,10 @@ test("les modèles et couleurs ouvrent une copie fidèle sans écraser la créat
     exact: true,
   });
   await expect(preview).toBeVisible();
-  await page.screenshot({ path: `/tmp/clik-home-${info.project.name}.png` });
+  await page.screenshot({
+    path: `/tmp/clik-home-${info.project.name}.png`,
+    animations: "disabled",
+  });
   const originalImage = await preview.getAttribute("src");
   await page.getByRole("button", { name: "Vert", exact: true }).click();
   await expect(preview).not.toHaveAttribute("src", originalImage!);
@@ -77,7 +88,11 @@ test("les modèles et couleurs ouvrent une copie fidèle sans écraser la créat
       req.onsuccess = () => resolve(req.result);
     });
     const result = await new Promise<any[]>((resolve) => {
-      const req = db.transaction("drafts").objectStore("drafts").getAll();
+      // The store also contains the creation naming counter.
+      const req = db
+        .transaction("drafts")
+        .objectStore("drafts")
+        .getAll(IDBKeyRange.bound("guest", "guest:\uffff"));
       req.onsuccess = () => resolve(req.result);
     });
     db.close();
@@ -96,7 +111,7 @@ test("les modèles et couleurs ouvrent une copie fidèle sans écraser la créat
 test("parcours mobile, clavier et démarrage sur une page blanche", async ({
   page,
 }, info) => {
-  await page.goto("/");
+  await openHome(page);
   await expect(
     page.getByRole("img", { name: "Aperçu de La petite maison", exact: true }),
   ).toBeVisible();
@@ -168,7 +183,8 @@ test("sans WebGL, la découverte reste accessible", async ({ page }) => {
       return (original as any).call(this, type, ...args);
     } as typeof original;
   });
-  await page.goto("/");
+  await openHome(page);
+  await expect(page.locator(".robot-wordmark")).toHaveCSS("opacity", "1");
   await expect(
     page.getByRole("img", { name: "Aperçu de La petite maison", exact: true }),
   ).toBeVisible();
@@ -179,10 +195,23 @@ test("sans WebGL, la découverte reste accessible", async ({ page }) => {
   await expect(page).toHaveURL(/\/gallery/);
 });
 
+test("avec les animations réduites, le robot est déjà assemblé", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 390, height: 844 });
+  const robot = await openHome(page);
+  await expect(robot.locator(".robot-wordmark")).toHaveCSS("opacity", "1");
+  expect(
+    await robot.evaluate((svg) => svg.getAnimations({ subtree: true }).length),
+  ).toBe(0);
+  await expect(page.getByRole("button", { name: /Rejouer/ })).toBeHidden();
+});
+
 test("un refus du stockage affiche une erreur et garde les actions disponibles", async ({
   page,
 }) => {
-  await page.goto("/");
+  await openHome(page);
   await expect(
     page.getByRole("img", { name: "Aperçu de La petite maison", exact: true }),
   ).toBeVisible();

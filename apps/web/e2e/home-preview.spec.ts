@@ -73,7 +73,10 @@ test("aperçu mobile : zoom tactile, rotation et absence de débordement", async
     name: "Manipuler La petite maison",
     exact: true,
   });
-  // Reveal the lazy-loaded preview before waiting for its interactive surface.
+  // Wait for hydration so the router doesn't reset the scroll position.
+  await expect(
+    page.getByRole("button", { name: "Explorer les rubriques" }),
+  ).toBeVisible();
   await page.locator(".home-model-stage").scrollIntoViewIfNeeded();
   await expect(surface).toBeVisible();
   await page
