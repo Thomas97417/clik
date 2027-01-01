@@ -146,9 +146,12 @@ export default function Header() {
             <Link
               key={to}
               to={to}
+              aria-label={label}
               className={cn(
                 focusRing,
-                "relative inline-flex h-full items-center whitespace-nowrap text-sm font-[550] tracking-[-0.015em] text-[#56657d] transition-colors hover:text-[#2458cc] focus-visible:-outline-offset-2 max-lg-compact:text-[13.5px]",
+                "relative inline-flex h-full flex-col items-center justify-center whitespace-nowrap text-sm font-[550] tracking-[-0.015em] text-[#56657d] transition-colors hover:text-[#2458cc] focus-visible:-outline-offset-2 max-lg-compact:text-[13.5px]",
+                // Reserve the bold label's width without adding height or shifting adjacent links.
+                "before:invisible before:h-0 before:font-bold before:content-[attr(aria-label)]",
                 "after:absolute after:inset-x-0 after:-bottom-px after:h-0.75 after:scale-x-0 after:rounded-t-sm after:bg-primary after:opacity-40 motion-safe:after:transition",
                 "hover:after:scale-x-55 aria-[current=page]:font-bold aria-[current=page]:text-[#2458cc] aria-[current=page]:after:scale-x-100 aria-[current=page]:after:opacity-100",
               )}

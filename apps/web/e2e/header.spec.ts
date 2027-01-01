@@ -2,6 +2,33 @@ import { test, expect } from "@playwright/test";
 import { creatorsFixture } from "./fixtures/creators";
 import { projectsFixture } from "./fixtures/projects";
 
+test("les liens gardent leur position quand la rubrique active change", async ({
+  page,
+}) => {
+  await creatorsFixture(page);
+  await page.goto("/");
+  const nav = page.getByRole("navigation", { name: "Navigation principale" });
+  const home = nav.getByRole("link", { name: "clik. — Accueil" });
+  const links = nav.locator(".header-nav-links a");
+  const positions = () =>
+    links.evaluateAll((items) =>
+      items.map((item) => {
+        const { x, width } = item.getBoundingClientRect();
+        return { x, width };
+      }),
+    );
+
+  await expect(links).toHaveCount(3);
+  const initial = await positions();
+  for (const link of await links.all()) {
+    await link.click();
+    await expect(link).toHaveAttribute("aria-current", "page");
+    expect(await positions()).toEqual(initial);
+    await home.click();
+    await expect(home).toHaveAttribute("aria-current", "page");
+  }
+});
+
 test("la navigation reste accessible au clavier et indique la page courante", async ({
   page,
 }, info) => {
